@@ -101,5 +101,49 @@ def delete_task(task_id: int) -> str:
     return f"Task {task_id} ({task['title']}) deleted."
 
 
+@mcp.tool()
+def search_tasks(keyword: str) -> str:
+    """Search tasks by a keyword in the title."""
+    keyword = keyword.strip().lower()
+    if not keyword:
+        return "Search keyword cannot be empty."
+
+    tasks = load_tasks()
+    matches = [t for t in tasks if keyword in t["title"].lower()]
+    if not matches:
+        return f"No tasks matching '{keyword}'."
+
+    lines = []
+    for task in matches:
+        status = "Completed" if task["completed"] else "Pending"
+        lines.append(f"{task['id']}. {task['title']} - {task['priority']} - {status}")
+
+    return "\n".join(lines)
+
+
+@mcp.tool()
+def update_task(task_id: int, title: str = "", priority: str = "", due_date: str = "") -> str:
+    """Update a task's title, priority and/or due date. Only non-empty fields are changed."""
+    tasks = load_tasks()
+    task = find_task(tasks, task_id)
+    if task is None:
+        return f"Task {task_id} was not found."
+
+    if title.strip():
+        task["title"] = title.strip()
+
+    if priority.strip():
+        priority = priority.strip().lower()
+        if priority not in PRIORITIES:
+            return f"Invalid priority '{priority}'. Use low, medium, or high."
+        task["priority"] = priority
+
+    if due_date.strip():
+        task["due_date"] = due_date.strip()
+
+    save_tasks(tasks)
+    return f"Task {task_id} updated."
+
+
 if __name__ == "__main__":
     mcp.run()
