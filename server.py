@@ -1,11 +1,11 @@
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 import json
 import os
 
 TASKS_FILE = os.path.join(os.path.dirname(__file__), "tasks.json")
 PRIORITIES = ("low", "medium", "high")
 
-mcp = FastMCP("AI Task Manager")
+mcp = MCPServer("AI Task Manager")
 
 
 def load_tasks():
