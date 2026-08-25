@@ -65,5 +65,41 @@ def list_tasks() -> str:
     return "\n".join(lines)
 
 
+def find_task(tasks, task_id: int):
+    for task in tasks:
+        if task["id"] == task_id:
+            return task
+    return None
+
+
+@mcp.tool()
+def complete_task(task_id: int) -> str:
+    """Mark a task as completed by its id."""
+    tasks = load_tasks()
+    task = find_task(tasks, task_id)
+    if task is None:
+        return f"Task {task_id} was not found."
+
+    if task["completed"]:
+        return f"Task {task_id} is already completed."
+
+    task["completed"] = True
+    save_tasks(tasks)
+    return f"Task {task_id} ({task['title']}) marked as completed."
+
+
+@mcp.tool()
+def delete_task(task_id: int) -> str:
+    """Delete a task by its id."""
+    tasks = load_tasks()
+    task = find_task(tasks, task_id)
+    if task is None:
+        return f"Task {task_id} was not found."
+
+    tasks.remove(task)
+    save_tasks(tasks)
+    return f"Task {task_id} ({task['title']}) deleted."
+
+
 if __name__ == "__main__":
     mcp.run()
